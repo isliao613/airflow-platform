@@ -13,14 +13,14 @@ CHART_UPSTREAM_URL  := https://airflow.apache.org
 CHART_OCI_NAMESPACE := oci://registry-1.docker.io/isliao613
 CHART_OCI_REPO      := $(CHART_OCI_NAMESPACE)/airflow
 CHART_VERSION   := 1.22.0
-AIRFLOW_VERSION := 3.3.1
+AIRFLOW_VERSION := 3.4.1
 # Single source of truth for the image. `build`/`load` tag from these, and
 # `deploy` renders them into the chart values (see RENDERED_VALUES below), so
 # the image that gets built and the one the pods actually run can't drift
 # apart. Bump the revision suffix (.1, .2, ...) each time the Dockerfile picks
 # up a new CVE fix.
 IMAGE_REPO      := isliao613/airflow
-IMAGE_TAG       := 3.3.1-hardened.1
+IMAGE_TAG       := 3.4.1-hardened.1
 IMAGE           := $(IMAGE_REPO):$(IMAGE_TAG)
 KEYCLOAK_IMAGE  := keycloak/keycloak:26.7.2
 # Dev-mode Vault holding this repo's local secret values (see
@@ -206,7 +206,7 @@ deploy: load namespace vault minio dep-build ## Build, load, and install/upgrade
 	@echo "  carol / carol -> airflow-team-c -> sees team_c_pipeline only"
 	@echo "  admin / admin -> airflow-admins -> sees all three (Airflow Admin)"
 
-test: build ## Run the dags/ unit tests inside the hardened image (has Airflow 3.3.1 + the DAGs)
+test: build ## Run the dags/ unit tests inside the hardened image (has Airflow 3.4.1 + the DAGs)
 	@# No local Airflow needed: pytest runs in the same image the cluster runs,
 	@# which already has Airflow and the DAGs at /opt/airflow/dags. tests/ is
 	@# NOT in the image (the Dockerfile only COPYs dags/), so it is mounted
