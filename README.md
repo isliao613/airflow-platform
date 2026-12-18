@@ -1,6 +1,6 @@
 # airflow-platform
 
-One-click local deployment of Apache Airflow 3.3.1 (Helm chart 1.22.0) on a
+One-click local deployment of Apache Airflow 3.4.1 (Helm chart 1.22.0) on a
 `kind` cluster, with Keycloak SSO and per-team DAG isolation.
 
 There is a second, Kubernetes-free deployment in [`compose/`](compose/README.md)
@@ -32,12 +32,17 @@ post-upgrade hook Job that creates the team roles and applies each DAG's
 `access_control` once the release installs.
 
 The image build is the slowest step and the one most likely to fail first: it
-pulls the `apache/airflow:3.3.1` base image, applies OS updates, and adds
+pulls the `apache/airflow:3.4.1` base image, applies OS updates, and adds
 `socat` (for the Keycloak sidecar). What gets deployed is that locally built
-`isliao613/airflow:3.3.1-hardened.1`, **not** upstream `apache/airflow:3.3.1`
-directly -- see `Dockerfile` for what is patched and why. As of 3.3.1 there is
-no Python-package patch: the litellm CVEs that needed one under 3.3.0 are
-fixed in the litellm 3.3.1 already bundles.
+`isliao613/airflow:3.4.1-hardened.1`, **not** upstream `apache/airflow:3.4.1`
+directly -- see `Dockerfile` for what is patched and why. There is no
+Python-package patch: the litellm CVEs that needed one under 3.3.0 were fixed
+in 3.3.1, and the 3.4.1 image no longer bundles litellm.
+
+The upgrade from 3.3.1 to 3.4.1 changed only the image (chart 1.22.0 and
+`chart/values.yaml` are unchanged); see
+[docs/upgrade-3.4.1-verification.md](docs/upgrade-3.4.1-verification.md) for
+how it was verified and what to watch for, including rollback.
 
 | Service          | URL                     | Credentials                       |
 |------------------|-------------------------|-----------------------------------|
@@ -617,7 +622,7 @@ Every project has a `test_greetings.py` -- pure unit tests for its own
 `common.greetings`, no Airflow needed.
 
 Run them the easy way -- inside the hardened image, which already has
-Airflow 3.3.1 and the DAGs:
+Airflow 3.4.1 and the DAGs:
 
 ```
 make test
@@ -628,7 +633,7 @@ full suite:
 
 ```
 pip install -r tests/requirements.txt \
-  -c "https://raw.githubusercontent.com/apache/airflow/constraints-3.3.1/constraints-3.10.txt"
+  -c "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.13.txt"
 pytest
 ```
 
@@ -917,7 +922,7 @@ they land in MinIO after the pod is deleted.
 all derive from them. So picking up a new CVE fix is a one-line change:
 
 1. Edit the `Dockerfile`.
-2. Bump the revision suffix in `IMAGE_TAG` (`3.3.1-hardened.1` -> `.2`).
+2. Bump the revision suffix in `IMAGE_TAG` (`3.4.1-hardened.1` -> `.2`).
 3. `make up`
 
 Don't hardcode an image, version, or tag directly in `chart/values.yaml` --
